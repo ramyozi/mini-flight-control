@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #07090d;
+  color: #e2e8f0;
+  font-family: "JetBrains Mono", Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.panel {
+  background: #0f141b;
+  border: 1px solid #1c2430;
+  border-radius: 8px;
+}
+
+.label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
