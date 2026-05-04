@@ -30,3 +30,7 @@ backend/logs/*.csv
 # Env
 .env
 .env.local
+
+# Outils locaux
+.claude/
+*.tsbuildinfo
