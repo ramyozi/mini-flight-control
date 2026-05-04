@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph Frontend["Dashboard React (cockpit)"]
+        H[Horizon artificiel SVG]
+        T[Telemetrie + graphes Recharts]
+        AP[Panneau Autopilot]
+        PID[Panneau reglage PID]
+        WX[Panneau perturbations]
+        LOG[Export logs]
+    end
+
+    subgraph Backend["FastAPI (Python 3.11)"]
+        API[Routes REST]
+        WS[WebSocket /ws/telemetry]
+        SIM[FlightSimulator<br/>boucle async 50Hz]
+        DYN[AircraftDynamics<br/>RK4]
+        WIND[WindModel<br/>Dryden]
+        AUTO[Autopilot<br/>cascade PID]
+        ATT[AttitudeController<br/>3 PID]
+        LOGGER[FlightLogger<br/>ring buffer]
+    end
+
+    Frontend -- REST --> API
+    Frontend <-- 20Hz --- WS
+
+    API --> SIM
+    WS --> SIM
+    SIM --> DYN
+    SIM --> AUTO
+    SIM --> WIND
+    SIM --> LOGGER
+    AUTO --> ATT
+    ATT --> SIM

@@ -1,0 +1,55 @@
+classDiagram
+    class AircraftState {
+        +pitch, roll, yaw : float
+        +pitch_rate, roll_rate, yaw_rate : float
+        +airspeed, altitude, vertical_speed : float
+        +elevator, aileron, rudder, throttle : float
+        +to_dict() dict
+    }
+    class AircraftDynamics {
+        +mass, wing_area, rho : float
+        +derivatives(state, wind) ndarray
+        +step(state, dt, wind) AircraftState
+    }
+    class WindModel {
+        +intensity : float
+        +sample(dt) ndarray
+    }
+    class PIDController {
+        +kp, ki, kd : float
+        +out_min, out_max : float
+        +update(setpoint, measured, dt) float
+        +reset()
+    }
+    class AttitudeController {
+        +pitch, roll, yaw : PIDController
+        +roll_rate_damping : float
+        +update(state, target_pitch, target_roll, target_yaw_rate, dt)
+    }
+    class Autopilot {
+        +enabled : bool
+        +targets : AutopilotTargets
+        +compute(state, dt) tuple
+    }
+    class FlightSimulator {
+        +state : AircraftState
+        +dynamics : AircraftDynamics
+        +wind : WindModel
+        +autopilot : Autopilot
+        +logger : FlightLogger
+        +run_loop()
+    }
+    class FlightLogger {
+        +record(state, autopilot_on)
+        +to_json() str
+        +to_csv() str
+    }
+
+    Autopilot --> AttitudeController
+    Autopilot --> PIDController
+    AttitudeController --> PIDController
+    FlightSimulator --> AircraftDynamics
+    FlightSimulator --> WindModel
+    FlightSimulator --> Autopilot
+    FlightSimulator --> FlightLogger
+    FlightSimulator --> AircraftState

@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant U as Utilisateur
+    participant D as Dashboard React
+    participant API as FastAPI
+    participant SIM as FlightSimulator
+    participant AP as Autopilot
+    participant DYN as Physics
+
+    U->>D: Engage l'autopilot (alt/hdg/spd)
+    D->>API: POST /api/autopilot
+    API->>SIM: set_autopilot(enabled=true, ...)
+    loop Toutes les 20 ms (50Hz)
+        SIM->>AP: compute(state, dt)
+        AP-->>SIM: elevator, aileron, rudder, throttle
+        SIM->>DYN: step(state, dt, wind)
+        DYN-->>SIM: nouvel etat
+    end
+    loop Toutes les 50 ms (20Hz)
+        SIM->>API: state
+        API->>D: WS /api/ws/telemetry
+        D->>U: Mise a jour horizon + graphes
+    end
